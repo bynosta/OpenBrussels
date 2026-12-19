@@ -1313,7 +1313,7 @@ const lbHTML = (x, sm) => `<button class="lb${sm ? ' sm' : ''}${x.id === sel ? '
 function gridHTML() {
   const q = ($('#q').value || '').trim().toLowerCase();
   let h = infoBtn();
-  const match = l => (mf === 'all' || l.mode === mf) && (!q || (l.num + ' ' + l.name + ' ' + l.stops.map(s => s.name + ' ' + (s.nl || '')).join(' ')).toLowerCase().includes(q));
+  const match = l => (mf === 'all' || l.mode === mf) && (!q || (l.num + ' ' + l.name + ' ' + l.stops.map(s => s.name + ' ' + nlName(s)).join(' ')).toLowerCase().includes(q));
   let any = false;
   ORDER.concat(Object.keys(MODES).filter(m => !ORDER.includes(m))).forEach(m => {
     const ls = S.lines.filter(l => l.mode === m && match(l));
@@ -1324,7 +1324,7 @@ function gridHTML() {
   if (!any) h += '<p class="hint" style="padding:14px 4px">Aucune ligne trouvée.</p>';
   if (q.length >= 2) {
     const hits = [];
-    S.lines.forEach(l => l.stops.forEach((s, i) => { if ((s.name + ' ' + (s.nl || '')).toLowerCase().includes(q)) hits.push([l, i, s]); }));
+    S.lines.forEach(l => l.stops.forEach((s, i) => { if ((s.name + ' ' + nlName(s)).toLowerCase().includes(q)) hits.push([l, i, s]); }));
     if (hits.length) h += `<div class="grp"><div class="grp-h"><i class="fa-solid fa-location-dot"></i> Arrêts<span>${hits.length}</span></div>` +
       hits.slice(0, 12).map(([l, i, s]) => `<div class="hit" onclick="goStop('${l.id}',${i})"><span class="lb sm" style="--c:${l.color};color:${fg(l.color)}">${esc(l.num)}</span>${esc(s.name)}</div>`).join('') + '</div>';
   }
@@ -1508,17 +1508,24 @@ const NLR = [
 ];
 const INFO_RULES = [[/Aucune correspondance métro/gi, 'Geen metro-overstap'], [/Aucune correspondance/gi, 'Geen overstap'],
   [/Correspondance trains/gi, 'Overstap op treinen'], [/Correspondance/g, 'Overstap'], [/ à proximité/g, ' in de buurt']];
+// Traductions intégrées : elles s'appliquent même si data.json n'a pas (encore) les champs néerlandais
+const SN0 = {"Bastogne":"Bastenaken","Basilique Bossaert":"Basiliek Bossaert","Molenbeek-Saint-Jean Ourthe":"Sint-Jans-Molenbeek Ourthe","Yser":"IJzer","Botanique":"Kruidtuin","Arts-Loi":"Kunst-Wet","Nerviens":"Nerviërs","Gaulois":"Galliërs","Parc":"Park","Gare du Midi":"Zuidstation","Bois de la Cambre":"Ter Kamerenbos","Archives":"Archieven","Vignette":"Wijngaardstraat","Val Duchesse":"Hertoginnedal","Parc de Woluwe":"Woluwepark","Parc Astrid":"Astridpark","Quai de l'Industrie":"Nijverheidskaai","Porte d'Anderlecht":"Anderlechtsepoort","Middelbourg":"Middelburg","Sources":"Bronnen"};
+const MSG0 = {"La ligne 11 est désormais divisée en deux tronçons pour améliorer la régularité du service : la ligne 11 relie Jakob Smits à Yser, et la nouvelle ligne 12 poursuit de Yser à Roodebeek.":"Lijn 11 is voortaan in twee delen opgesplitst om de regelmaat van de dienst te verbeteren: lijn 11 verbindt Jakob Smits met IJzer en de nieuwe lijn 12 loopt verder van IJzer naar Roodebeek.","Nouvelle ligne issue de la division de la ligne 11 : elle relie Yser à Roodebeek.":"Nieuwe lijn die ontstaan is uit de splitsing van lijn 11: ze verbindt IJzer met Roodebeek.","La ligne M7-L est actuellement en travaux d'agrandissement afin de devenir une véritable ligne de métro. Veuillez noter que le temps d'attente entre les rames sera plus long durant cette période. Nous mettons tout en œuvre pour achever les travaux dans les plus brefs délais et vous prions de nous excuser pour la gêne occasionnée.":"Lijn M7-L wordt momenteel uitgebreid om een echte metrolijn te worden. Houd er rekening mee dat de wachttijd tussen de metro's in deze periode langer zal zijn. Wij doen er alles aan om de werken zo snel mogelijk af te ronden en bieden u onze excuses aan voor het ongemak.","La ligne M8 as été récemment agrandie !":"Lijn M8 is onlangs uitgebreid!"};
+const INFO0 = {"Château de Karreveld et Cimetière de Molenbeek à proximité":"Kasteel van Karreveld en begraafplaats van Molenbeek in de buurt","Correspondance M1, Bus STIB et Bus De Lijn":"Overstap M1, MIVB-bussen en De Lijn-bussen","Aucune correspondance métro - Hôpital Joseph Bracops à proximité":"Geen metro-overstap - Joseph Bracopsziekenhuis in de buurt","Siège de l'OTAN à proximité":"NAVO-hoofdkwartier in de buurt"};
+const nlName = s => s.nl || SN0[s.name] || '';
 let TXT_NL = new Map(), SNL = new Map(), SRE = null, nlBusy = false;
 const infoNl = x => INFO_RULES.reduce((a, [re, r]) => a.replace(re, r), x);
 const stopsNl = x => SRE ? x.replace(SRE, (m, a, n) => a + SNL.get(n)) : x;
 const sn = n => (LANG === 'nl' && SNL.get(n)) || n;   // nom d'arrêt dans la langue choisie
 function buildNl() {
   SNL = new Map(); TXT_NL = new Map();
-  S.lines.forEach(l => l.stops.forEach(s => { if (s.nl && s.nl !== s.name) SNL.set(s.name, s.nl); }));
+  Object.entries(MSG0).forEach(([k, v]) => TXT_NL.set(k, v));
+  Object.entries(INFO0).forEach(([k, v]) => TXT_NL.set(k, v));
+  S.lines.forEach(l => l.stops.forEach(s => { const x = nlName(s); if (x && x !== s.name) SNL.set(s.name, x); }));
   const names = [...SNL.keys()].sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   SRE = names.length ? new RegExp('(^|[^\\p{L}\\p{N}])(' + names.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null;
   S.lines.forEach(l => {
-    l.stops.forEach(s => { if (s.info) TXT_NL.set(s.info.trim(), s.infoNl || infoNl(s.info.trim())); });
+    l.stops.forEach(s => { if (s.info) TXT_NL.set(s.info.trim(), s.infoNl || INFO0[s.info.trim()] || infoNl(s.info.trim())); });
     if (l.msg && l.msgNl) TXT_NL.set(l.msg.trim(), l.msgNl);
     if (l.name) TXT_NL.set(l.name.trim(), l.nameNl || stopsNl(l.name.trim()));
   });
@@ -1830,7 +1837,7 @@ function form(l) {
           <input value="${esc(s.name)}" onchange="cur().stops[${i}].name=this.value;save();render()">
           ${i ? `<input class="tmin" type="number" min="1" title="Minutes depuis l’arrêt précédent" value="${+s.t > 0 ? +s.t : l.seg}" onchange="cur().stops[${i}].t=Math.max(1,+this.value);save();render()"><span class="hint">min</span>` : '<span class="hint tmin">départ</span>'}
           <button class="stp-del" onclick="delStop(${i})"><i class="fa-solid fa-xmark"></i></button><input class="sinfo" placeholder="Correspondances / infos" value="${esc(s.info || '')}" onchange="cur().stops[${i}].info=this.value;save();render()">
-          <input class="sinfo" placeholder="Nom en néerlandais (facultatif)" value="${esc(s.nl || '')}" onchange="setStopNl(${i}, this.value)">
+          <input class="sinfo" placeholder="${esc(SN0[s.name] ? SN0[s.name] + ' (par défaut)' : 'Nom en néerlandais (facultatif)')}" value="${esc(s.nl || '')}" onchange="setStopNl(${i}, this.value)">
         </div>`).join('')}
       ${G('Temps de trajet par défaut entre arrêts (min)', `<input type="number" min="1" value="${l.seg}" onchange="upd('seg', Math.max(1,+this.value))">`)}
 
