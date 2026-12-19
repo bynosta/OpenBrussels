@@ -796,6 +796,18 @@
   .stop-card.hi { box-shadow: 0 0 0 2px var(--primary); background: #eff6ff; }
   .stop-card.flash { animation: flashc 1.6s; }
   @keyframes flashc { 0% { background: #fde68a; } 100% { background: #eff6ff; } }
+
+  /* ─── Infos réseau ─── */
+  .infobtn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff; font: inherit; cursor: pointer; margin-bottom: 4px; text-align: left; color: var(--text); }
+  .infobtn b { flex: 1; font-size: 14px; }
+  .infobtn.ok { background: #ecfdf5; border-color: #bbf7d0; color: #166534; cursor: default; }
+  .cnt { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .cnt.warn { background: #fffbeb; color: #b45309; } .cnt.news { background: #e0f2fe; color: #0369a1; } .cnt.msg { background: #f1f5f9; color: #475569; }
+  .tabs { margin: 4px 0 8px; }
+  .info-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 4px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .info-row .g b { font-size: 12.5px; }
+  .info-row p { margin: 6px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+  .msg.news { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
 </style>
 </head>
 <body>
@@ -854,6 +866,9 @@
 </div>
 
 <!-- Paramètres -->
+<div class="modal-overlay" id="infoModal" onclick="if(event.target===this)closeInfo()">
+  <div class="modal wide" id="infoBody"></div>
+</div>
 <div class="modal-overlay" id="settingsModal" onclick="if(event.target===this)closeSettings()">
   <div class="modal wide" id="settingsBody"></div>
 </div>
@@ -902,7 +917,8 @@ const ST = {
   retard:  ['Retard',     '#f59e0b'],
   perturbe:['Perturbé',   '#ea580c'],
   travaux: ['Travaux',    '#7c3aed'],
-  stop:    ['Interrompu', '#dc2626']
+  stop:    ['Interrompu', '#dc2626'],
+  nouveau: ['Nouveauté',  '#0ea5e9']
 };
 
 const LAB = {
@@ -912,7 +928,7 @@ const LAB = {
   delay: 'Retard (min)', msg: 'Message voyageurs'
 };
 
-const DEF = {"name":"Open Brussels","logo":"","lines":[{"id":"l11","mode":"tram","num":"11","name":"Jakob Smits – ARWSL","color":"#00CED1","status":"ok","msg":"","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":10}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":12}],"x":""}},"stops":[{"name":"Jakob Smits","info":"Correspondance 49","lat":50.8416125,"lng":4.3037137},{"name":"Prince de Liège","info":"Correspondance 49, 53","lat":50.8473138,"lng":4.2991646,"t":4},{"name":"Machtens","info":"Correspondance 49, 53","lat":50.8515468,"lng":4.3006791,"t":3},{"name":"Leroy","info":"Correspondance 49, 53","lat":50.8568328,"lng":4.309291,"t":4},{"name":"Bastogne","info":"Correspondance 53","lat":50.8622182,"lng":4.3163583,"t":4},{"name":"Basilique Bossaert","info":"Correspondance 53","lat":50.8644396,"lng":4.3186234,"t":2},{"name":"Gloires Nationales","info":"Aucune Correspondance","lat":50.866902,"lng":4.3213944,"t":2},{"name":"Parc Élisabeth","info":"Correspondance 13, 87, N16","lat":50.8654961,"lng":4.3273567,"t":2},{"name":"Simonis","info":"Correspondance M2, M6, 9, 13, 19, N16","lat":50.8630283,"lng":4.3307862,"t":2},{"name":"Molenbeek-Saint-Jean Ourthe","info":"Correspondance R14, R15","lat":50.8613933,"lng":4.3366894,"t":2},{"name":"Ribaucourt","info":"Correspondance 20","lat":50.8601576,"lng":4.3408381,"t":2},{"name":"Sainctelette","info":"Aucune correspondance","lat":50.8590161,"lng":4.3448913,"t":2},{"name":"Yser","info":"Correspondance M2, M6","lat":50.8576341,"lng":4.3497192,"t":2},{"name":"Botanique","info":"Correspondance 727, N04, N62, R26, R27, R81, R90, T92","lat":50.8533229,"lng":4.3652935,"t":6},{"name":"Madou","info":"Correspondance 29, 63, 65, 66, 819, N05, R81, R90","lat":50.8499408,"lng":4.3690898,"t":3},{"name":"Arts-Loi","info":"Correspondance M1, M2, M5, M6","lat":50.8460602,"lng":4.3689232,"t":2},{"name":"Beillard","info":"Aucune correspondance","lat":50.8422929,"lng":4.3694925,"t":2},{"name":"Froissart","info":"Correspondance 36, 59, 60","lat":50.8405283,"lng":4.3819379,"t":4},{"name":"Nerviens","info":"Correspondance N06","lat":50.839515,"lng":4.3859978,"t":2},{"name":"Gaulois","info":"Correspondance N06","lat":50.8381188,"lng":4.3927855,"t":3},{"name":"Merode","info":"Correspondance 12, 21, 28, 29, 61, 79, 80, 81, N06, M1, M5, S7","lat":50.8392433,"lng":4.3985113,"t":2},{"name":"Montgomery","info":"Correspondance 61, 80, N06","lat":50.8370242,"lng":4.4080295,"t":4},{"name":"Joséphine-Charlotte","info":"Correspondance M1","lat":50.840122,"lng":4.4136557,"t":3},{"name":"Chevalier","info":"Aucune correspondance","lat":50.8428586,"lng":4.4180861,"t":2},{"name":"Zéphyr","info":"Correspondance 61","lat":50.8467615,"lng":4.4208578,"t":3},{"name":"Verheyleweghen","info":"Correspondance 29, 61, N05","lat":50.8481502,"lng":4.425036,"t":2},{"name":"Moonens","info":"Correspondance 29, 61, N05","lat":50.8483983,"lng":4.4287341,"t":2},{"name":"ARWSL (Athénée Royal de Woluwe-Saint-Lambert)","info":"Aucune correspondance","lat":50.849712,"lng":4.4348066,"t":2}]},{"id":"lM7","mode":"metro","num":"M7","name":"Stuyvenbergh – Stockel","color":"#008000","status":"ok","msg":"","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":5}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":6}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""}},"stops":[{"name":"Stuyvenbergh","info":"Correspondance M6, M7-L","lat":50.886468,"lng":4.3421786},{"name":"Marie-Christine","info":"Aucune correspondance métro","lat":50.873523,"lng":4.3590855,"t":5},{"name":"Louis Bertrand","info":"Correspondance C-M7","lat":50.864039,"lng":4.3740103,"t":4},{"name":"Loisirs","info":"Correspondance trains","lat":50.8679308,"lng":4.4008371,"t":5},{"name":"Roodebeek","info":"Correspondance M1","lat":50.8477929,"lng":4.4360421,"t":9},{"name":"Diamant","info":"Correspondance C-M7","lat":50.8495005,"lng":4.4024937,"t":6},{"name":"Parc","info":"Correspondance M1, M5","lat":50.846509,"lng":4.3624219,"t":8},{"name":"Gare du Midi","info":"Correspondance M2, M6","lat":50.835972,"lng":4.3379273,"t":6},{"name":"Union","info":"Aucune correspondance métro","lat":50.8200085,"lng":4.3252474,"t":5},{"name":"Wolvendael","info":"Aucune correspondance","lat":50.8008541,"lng":4.3466414,"t":7},{"name":"Vivier D'Oie","info":"Correspondance trains","lat":50.8009043,"lng":4.3468892,"t":1},{"name":"Archives","info":"Correspondance trains","lat":50.8017866,"lng":4.4025953,"t":10},{"name":"Parc de Woluwe","info":"Correspondance C-M7","lat":50.8275988,"lng":4.4276589,"t":9},{"name":"Stockel","info":"Correspondance M1","lat":50.8401266,"lng":4.4652531,"t":8}]},{"id":"lM7L","mode":"metro","num":"M7-L","name":"Stuyvenbergh – Parc de Woluwe","color":"#87A96B","status":"ok","msg":"","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":5}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":6}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""}},"stops":[{"name":"Stuyvenbergh","info":"Correspondance M7","lat":50.886468,"lng":4.3421786},{"name":"Louis Bertrand","info":"Correspondance M7","lat":50.864039,"lng":4.3740103,"t":9},{"name":"Diamant","info":"Correspondance M7","lat":50.8495005,"lng":4.4024937,"t":7},{"name":"Parc de Woluwe","info":"Correspondance M7","lat":50.8275988,"lng":4.4276589,"t":8}]},{"id":"lM8","mode":"metro","num":"M8","name":"Parc Astrid – Annecy","color":"#D45D2A","status":"ok","msg":"","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":5}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":6}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""}},"stops":[{"name":"Parc Astrid","info":"Aucune correspondance métro - Hôpital Joseph Bracops à proximité","lat":50.8338671,"lng":4.2954085},{"name":"Aumale","info":"Correspondance M5","lat":50.8397235,"lng":4.3122542,"t":4},{"name":"Quai de l'Industrie","info":"Aucune correspondance","lat":50.8443503,"lng":4.3252062,"t":3},{"name":"Porte d'Anderlecht","info":"Aucune correspondance métro","lat":50.8453955,"lng":4.3391306,"t":3},{"name":"Ruysbroeck","info":"Aucune correspondance métro","lat":50.8422783,"lng":4.3562719,"t":4},{"name":"Flagey","info":"Aucune correspondance métro","lat":50.8275622,"lng":4.3718196,"t":5},{"name":"Bois de la Cambre","info":"Aucune correspondance","lat":50.8068081,"lng":4.3783015,"t":6},{"name":"Middelbourg","info":"Aucune correspondance","lat":50.7973148,"lng":4.4180086,"t":8},{"name":"Beaulieu","info":"Correspondance M5","lat":50.8151035,"lng":4.4096881,"t":6},{"name":"Delta","info":"Correspondance M5","lat":50.8188481,"lng":4.4040702,"t":2},{"name":"Thieffry","info":"Correspondance M5","lat":50.8329659,"lng":4.4020019,"t":4},{"name":"Souverain","info":"Aucune correspondance","lat":50.8172027,"lng":4.4268338,"t":7},{"name":"Vandervelde","info":"Correspondance M1","lat":50.8475401,"lng":4.4483008,"t":10},{"name":"Kraainem","info":"Correspondance M1","lat":50.8489125,"lng":4.4585703,"t":2},{"name":"Annecy","info":"Aucune correspondance","lat":50.8617601,"lng":4.4568447,"t":4}]}]};
+const DEF = {"name":"Open Brussels","logo":"","lines":[{"id":"l11","mode":"bus","num":"11","name":"Jakob Smits – Yser","color":"#00CED1","status":"nouveau","msg":"La ligne 11 est désormais divisée en deux tronçons pour améliorer la régularité du service : la ligne 11 relie Jakob Smits à Yser, et la nouvelle ligne 12 poursuit de Yser à Roodebeek.","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":10}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":12}],"x":""}},"stops":[{"name":"Jakob Smits","info":"Correspondance 49","lat":50.8416125,"lng":4.3037137},{"name":"Prince de Liège","info":"Correspondance 49, 53","lat":50.8473138,"lng":4.2991646,"t":4},{"name":"Machtens","info":"Correspondance 49, 53","lat":50.8515468,"lng":4.3006791,"t":3},{"name":"Candries","lat":50.855430170230704,"lng":4.307295083999635},{"name":"Leroy","info":"Correspondance 49, 53","lat":50.8568328,"lng":4.309291,"t":4},{"name":"Karreveld","lat":50.86053665125918,"lng":4.314225912094117,"info":"Château de Karreveld et Cimetière de Molenbeek à proximité"},{"name":"Bastogne","info":"Correspondance 53","lat":50.8622182,"lng":4.3163583,"t":4},{"name":"Basilique Bossaert","info":"Correspondance 53","lat":50.86496542731422,"lng":4.318989515304566,"t":2},{"name":"Simonis","info":"Correspondance M2, M6, 9, 13, 19, N16","lat":50.8628526691932,"lng":4.331574440002442,"t":2},{"name":"Molenbeek-Saint-Jean Ourthe","info":"Correspondance R14, R15","lat":50.8613933,"lng":4.3366894,"t":2},{"name":"Ribaucourt","info":"Correspondance 20","lat":50.8601576,"lng":4.3408381,"t":2},{"name":"Sainctelette","info":"Aucune correspondance","lat":50.8590161,"lng":4.3448913,"t":2},{"name":"Yser","info":"Correspondance M2, M6","lat":50.8576341,"lng":4.3497192,"t":2}]},{"id":"l12","mode":"bus","num":"12","name":"Yser – Roodebeek","color":"#db2777","status":"nouveau","msg":"Nouvelle ligne issue de la division de la ligne 11 : elle relie Yser à Roodebeek.","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":10}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":12}],"x":""}},"stops":[{"name":"Yser","info":"Correspondance M2, M6","lat":50.8576341,"lng":4.3497192},{"name":"Botanique","info":"Correspondance 727, N04, N62, R26, R27, R81, R90, T92","lat":50.853107010391014,"lng":4.365445375442506,"t":6},{"name":"Madou","info":"Correspondance 29, 63, 65, 66, 819, N05, R81, R90","lat":50.84917837186712,"lng":4.36884641647339,"t":3},{"name":"Arts-Loi","info":"Correspondance M1, M2, M5, M6","lat":50.84613006229542,"lng":4.368610382080079,"t":2},{"name":"Beillard","info":"Aucune correspondance","lat":50.8422929,"lng":4.3694925,"t":2},{"name":"Froissart","info":"Correspondance 36, 59, 60","lat":50.83983467266029,"lng":4.382528364658357,"t":4},{"name":"Nerviens","info":"Correspondance N06","lat":50.839515,"lng":4.3859978,"t":2},{"name":"Gaulois","info":"Correspondance N06","lat":50.8381188,"lng":4.3927855,"t":3},{"name":"Merode","info":"Correspondance 12, 21, 28, 29, 61, 79, 80, 81, N06, M1, M5, S7","lat":50.8392433,"lng":4.3985113,"t":2},{"name":"Montgomery","info":"Correspondance 61, 80, N06","lat":50.8370242,"lng":4.4080295,"t":4},{"name":"Joséphine-Charlotte","info":"Correspondance M1","lat":50.840122,"lng":4.4136557,"t":3},{"name":"Chevalier","info":"Aucune correspondance","lat":50.8428586,"lng":4.4180861,"t":2},{"name":"Zéphyr","info":"Correspondance 61","lat":50.8467615,"lng":4.4208578,"t":3},{"name":"Verheyleweghen","info":"Correspondance 29, 61, N05","lat":50.8481502,"lng":4.425036,"t":2},{"name":"Moonens","info":"Correspondance 29, 61, N05","lat":50.8483983,"lng":4.4287341,"t":2},{"name":"Roodebeek","info":"Correspondance M1, Bus STIB et Bus De Lijn ","lat":50.847992941813885,"lng":4.43575143814087,"t":2}]},{"id":"lM7","mode":"metro","num":"M7","name":"Stuyvenbergh – Stockel","color":"#008000","status":"ok","msg":"","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":5}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":6}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""}},"stops":[{"name":"Stuyvenbergh","info":"Correspondance M6, M7-L","lat":50.886468,"lng":4.3421786},{"name":"Pannenhuis","info":"Correspondance M5","lat":50.87346966461366,"lng":4.343032836914063,"t":5},{"name":"Louis Bertrand","info":"Correspondance C-M7","lat":50.864039,"lng":4.3740103,"t":4},{"name":"Loisirs","info":"Correspondance trains","lat":50.8679308,"lng":4.4008371,"t":5},{"name":"Paduwa","info":"Correspondance M1","lat":50.85910093326089,"lng":4.414207935333253,"t":9},{"name":"Diamant","info":"Correspondance C-M7","lat":50.8495005,"lng":4.4024937,"t":6},{"name":"Parc","info":"Correspondance M1, M5","lat":50.846509,"lng":4.3624219,"t":8},{"name":"Gare du Midi","info":"Correspondance M2, M6","lat":50.835972,"lng":4.3379273,"t":6},{"name":"Union","info":"Aucune correspondance métro","lat":50.8200085,"lng":4.3252474,"t":5},{"name":"Le Chat","info":"Aucune correspondance","lat":50.81241603127384,"lng":4.342732429504395,"t":7},{"name":"Vivier D'Oie","info":"Correspondance trains","lat":50.8009043,"lng":4.3468892,"t":3},{"name":"Bois de la Cambre","lat":50.80680256863399,"lng":4.378395080566407,"info":"Correspondance M8"},{"name":"Archives","info":"Correspondance trains","lat":50.8017866,"lng":4.4025953,"t":10},{"name":"Vignette","info":"Correspondance C-M7","lat":50.81558855959962,"lng":4.422812461853028,"t":9},{"name":"Val Duchesse","lat":50.82267851693588,"lng":4.43699598312378,"t":6},{"name":"Salomé","info":"Correspondance M1","lat":50.83169191776655,"lng":4.455685615539552,"t":8}]},{"id":"lM7L","mode":"metro","num":"M7-L","name":"Stuyvenbergh – Parc de Woluwe","color":"#87A96B","status":"travaux","msg":"La ligne M7-L est actuellement en travaux d'agrandissement afin de devenir une véritable ligne de métro. Veuillez noter que le temps d'attente entre les rames sera plus long durant cette période. Nous mettons tout en œuvre pour achever les travaux dans les plus brefs délais et vous prions de nous excuser pour la gêne occasionnée.","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":36}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":36}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":36}],"x":""}},"stops":[{"name":"Stuyvenbergh","info":"Correspondance M7","lat":50.886468,"lng":4.3421786},{"name":"Louis Bertrand","info":"Correspondance M7","lat":50.864039,"lng":4.3740103,"t":9},{"name":"Diamant","info":"Correspondance M7","lat":50.8495005,"lng":4.4024937,"t":7},{"name":"Parc de Woluwe","info":"Correspondance M7","lat":50.8275988,"lng":4.4276589,"t":8}]},{"id":"lM8","mode":"metro","num":"M8","name":"Parc Astrid – Bourget","color":"#D45D2A","status":"ok","msg":"La ligne M8 as été récemment agrandie !","delay":0,"seg":2,"sched":{"week":{"p":[{"from":"05:30","to":"00:30","every":5}],"x":""},"sat":{"p":[{"from":"05:30","to":"00:30","every":6}],"x":""},"sun":{"p":[{"from":"05:30","to":"00:30","every":8}],"x":""}},"stops":[{"name":"Parc Astrid","info":"Aucune correspondance métro - Hôpital Joseph Bracops à proximité","lat":50.8338671,"lng":4.2954085},{"name":"Aumale","info":"Correspondance M5","lat":50.8397235,"lng":4.3122542,"t":4},{"name":"Quai de l'Industrie","info":"Aucune correspondance","lat":50.8443503,"lng":4.3252062,"t":3},{"name":"Porte d'Anderlecht","info":"Aucune correspondance métro","lat":50.8453955,"lng":4.3391306,"t":3},{"name":"Ruysbroeck","info":"Aucune correspondance métro","lat":50.8422783,"lng":4.3562719,"t":4},{"name":"Flagey","info":"Aucune correspondance métro","lat":50.8275622,"lng":4.3718196,"t":5},{"name":"Bois de la Cambre","info":"Aucune correspondance","lat":50.8068081,"lng":4.3783015,"t":6},{"name":"Archives","lat":50.80175801231887,"lng":4.402620792388917},{"name":"Middelbourg","info":"Aucune correspondance","lat":50.7973148,"lng":4.4180086,"t":8},{"name":"Beaulieu","info":"Correspondance M5","lat":50.8151035,"lng":4.4096881,"t":6},{"name":"Delta","info":"Correspondance M5","lat":50.8188481,"lng":4.4040702,"t":2},{"name":"Thieffry","info":"Correspondance M5","lat":50.8329659,"lng":4.4020019,"t":4},{"name":"Souverain","info":"Aucune correspondance","lat":50.8172027,"lng":4.4268338,"t":7},{"name":"Sources","lat":50.83711267407589,"lng":4.435086250305177},{"name":"Vandervelde","info":"Correspondance M1","lat":50.8475401,"lng":4.4483008,"t":10},{"name":"Kraainem","info":"Correspondance M1","lat":50.8489125,"lng":4.4585703,"t":2},{"name":"Annecy","info":"Aucune correspondance","lat":50.8617601,"lng":4.4568447,"t":4},{"name":"Benelux","lat":50.86385488690476,"lng":4.434335231781007,"info":"USAG Benelux - Brussels à proximité"},{"name":"Bourget","lat":50.878249231507446,"lng":4.430537223815919,"info":"Siège de l'OTAN à proximité"}]}],"color":"#4f7a28"};
 
 const HASH = '5812f989b20fe9e41dc8949a3adfa1bf50110c5f774a7b1c5160e43c08f82146'; // empreinte SHA-256 du code (le code n'est plus en clair)
 
@@ -1273,17 +1289,12 @@ async function reloadFromServer() {
 /* ─── Grille de lignes (façon « Lignes » STIB) ─── */
 const fg = c => { const n = parseInt(String(c).slice(1), 16); return ((n >> 16) * .299 + ((n >> 8 & 255) * .587) + (n & 255) * .114) > 165 ? '#111' : '#fff'; };
 const ORDER = ['metro', 'tram', 'bus', 'train'];
-const SIC = { retard: 'fa-clock', perturbe: 'fa-triangle-exclamation', travaux: 'fa-person-digging', stop: 'fa-ban' };
+const SIC = { retard: 'fa-clock', perturbe: 'fa-triangle-exclamation', travaux: 'fa-person-digging', stop: 'fa-ban', nouveau: 'fa-star' };
 const stMark = x => x.status !== 'ok' ? `<span class="lb-st" style="background:${ST[x.status][1]}"><i class="fa-solid ${SIC[x.status]}"></i></span>` : '';
 const lbHTML = (x, sm) => `<button class="lb${sm ? ' sm' : ''}${x.id === sel ? ' on' : ''}" style="--c:${x.color};color:${fg(x.color)}" onclick="pick('${x.id}')" title="${esc(x.name)}">${esc(x.num)}${stMark(x)}</button>`;
 function gridHTML() {
   const q = ($('#q').value || '').trim().toLowerCase();
-  const bad = S.lines.filter(x => x.status !== 'ok');
-  let h = `<div class="net ${bad.length ? 'warn' : 'good'}"><i class="fa-solid ${bad.length ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i>
-    <div><b>${bad.length ? bad.length + ' ligne' + (bad.length > 1 ? 's' : '') + ' à surveiller' : 'Réseau normal'}</b>
-    <small>${bad.length ? 'Travaux, retards et perturbations en cours' : 'Toutes les lignes circulent normalement'}</small></div></div>`;
-  h += bad.map(x => `<div class="alert-row" onclick="pick('${x.id}')">${lbHTML({ ...x, id: '' }, true)}
-    <div><b style="color:${ST[x.status][1]}">${ST[x.status][0]}${x.status === 'retard' ? ' +' + x.delay + ' min' : ''}</b>${x.msg ? ' · ' + esc(x.msg) : ''}</div></div>`).join('');
+  let h = infoBtn();
   const match = l => (mf === 'all' || l.mode === mf) && (!q || (l.num + ' ' + l.name + ' ' + l.stops.map(s => s.name).join(' ')).toLowerCase().includes(q));
   let any = false;
   ORDER.concat(Object.keys(MODES).filter(m => !ORDER.includes(m))).forEach(m => {
@@ -1401,6 +1412,44 @@ function tickVeh(nowOv) {
   VEH.forEach((m, k) => { if (!seen.has(k)) { vlay.removeLayer(m); VEH.delete(k); } });
   liveBadge.style.display = '';
   liveBadge.innerHTML = `<i class="live-dot"></i> Direct · ${VEH.size} véhicule${VEH.size > 1 ? 's' : ''}`;
+}
+
+
+/* ─── Infos réseau : perturbations, nouveautés, messages (petit bouton + fenêtre) ─── */
+let infoTab = 'warn';
+const isIssue = x => x.status !== 'ok' && x.status !== 'nouveau';
+const infoSets = () => ({
+  warn: S.lines.filter(isIssue),
+  news: S.lines.filter(x => x.status === 'nouveau'),
+  msg: S.lines.filter(x => x.status === 'ok' && (x.msg || '').trim())
+});
+function infoBtn() {
+  const I = infoSets();
+  if (!I.warn.length && !I.news.length && !I.msg.length)
+    return '<div class="infobtn ok"><i class="fa-solid fa-circle-check"></i><b>Réseau normal</b></div>';
+  const c = (k, ic) => I[k].length ? `<span class="cnt ${k}"><i class="fa-solid ${ic}"></i>${I[k].length}</span>` : '';
+  return `<button class="infobtn" onclick="openInfo()"><i class="fa-solid fa-bell"></i><b>Infos réseau</b>${c('warn', 'fa-triangle-exclamation')}${c('news', 'fa-star')}${c('msg', 'fa-message')}<i class="fa-solid fa-chevron-right"></i></button>`;
+}
+function openInfo(t) {
+  const I = infoSets();
+  infoTab = t || ['warn', 'news', 'msg'].find(k => I[k].length) || 'warn';
+  renderInfo();
+  $('#infoModal').classList.add('show');
+}
+const closeInfo = () => $('#infoModal').classList.remove('show');
+function renderInfo() {
+  const I = infoSets(), list = I[infoTab];
+  const tab = (k, t) => `<button class="pill${infoTab === k ? ' on' : ''}" onclick="infoTab='${k}';renderInfo()">${t} (${I[k].length})</button>`;
+  const row = x => `<div class="info-row" onclick="closeInfo();pick('${x.id}')">
+    <span class="lb sm" style="--c:${x.color};color:${fg(x.color)}">${esc(x.num)}${stMark(x)}</span>
+    <div class="g"><b style="color:${ST[x.status][1]}">${ST[x.status][0]}${x.status === 'retard' ? ' +' + x.delay + ' min' : ''}</b>
+      <div>${esc(x.name)}</div>${x.msg ? `<p>${esc(x.msg)}</p>` : ''}</div>
+    <i class="fa-solid fa-chevron-right" style="color:var(--text-3)"></i></div>`;
+  const empty = { warn: 'Aucune perturbation : toutes les lignes circulent normalement.', news: 'Aucune nouveauté pour le moment.', msg: 'Aucun message.' }[infoTab];
+  $('#infoBody').innerHTML = `<h3><i class="fa-solid fa-bell" style="margin-right:8px;opacity:.7"></i>Infos réseau</h3>
+    <div class="pills tabs">${tab('warn', 'À surveiller')}${tab('news', 'Nouveautés')}${tab('msg', 'Messages')}</div>
+    <div>${list.map(row).join('') || `<p class="hint" style="padding:16px 4px">${empty}</p>`}</div>
+    <div class="modal-actions" style="margin-top:14px"><button class="btn btn-ghost" onclick="closeInfo()">Fermer</button></div>`;
 }
 
 /* ─── Mobile view ─── */
@@ -1566,7 +1615,7 @@ function detail() {
       </div>
     </div>
   `;
-  if (l.msg) h += `<div class="msg">${esc(l.msg)}</div>`;
+  if (l.msg) h += `<div class="msg${l.status === 'nouveau' ? ' news' : ''}">${esc(l.msg)}</div>`;
 
   h += `
     <div class="schedule-info">
